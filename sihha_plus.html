@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIHHA+ — Le Bracelet Santé pour Vos Parents</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --teal:        #0B6B5E;
+    --teal-light:  #14998A;
+    --teal-pale:   #E6F4F2;
+    --teal-dark:   #074C42;
+    --teal-deeper: #032E27;
+    --gold:        #C4902A;
+    --gold-light:  #F0C96A;
+    --gold-pale:   #FBF5E6;
+    --cream:       #FAF8F4;
+    --warm-white:  #FFFFFF;
+    --dark:        #1C1C1A;
+    --gray:        #6A7070;
+    --gray-light:  #F0EFEB;
+    --border:      #DDE5E4;
+    --ff-display:  'Cormorant Garamond', Georgia, serif;
+    --ff-body:     'Outfit', sans-serif;
+    --shadow-soft: 0 8px 40px rgba(7,76,66,0.10);
+    --shadow-card: 0 4px 24px rgba(7,76,66,0.08);
+  }
+
+  html { scroll-behavior: smooth; font-size: 17px; }
+  body {
+    font-family: var(--ff-body);
+    color: var(--dark);
+    background: var(--cream);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--teal-light); border-radius: 3px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes float    { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-12px)} }
+  @keyframes pulse    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+  @keyframes heartbeat{ 0%,100%{transform:scale(1)} 14%{transform:scale(1.18)} 28%{transform:scale(1)} 42%{transform:scale(1.1)} }
+  @keyframes shimmer  { 0%{left:-100%} 100%{left:200%} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes ripple   { 0%{transform:scale(0);opacity:.6} 100%{transform:scale(3.5);opacity:0} }
+
+  .fade-up { animation: fadeUp 0.7s ease both; }
+  .delay-1 { animation-delay: 0.15s; }
+  .delay-2 { animation-delay: 0.3s; }
+  .delay-3 { animation-delay: 0.45s; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 4rem;
+    background: rgba(250,248,244,0.94);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow 0.3s;
+  }
+  .logo {
+    font-family: var(--ff-display);
+    font-size: 1.9rem; font-weight: 700; color: var(--teal-dark);
+    letter-spacing: 1px; display: flex; align-items: center; gap: 0.35rem;
+  }
+  .logo-plus { color: var(--gold); font-weight: 700; }
+  .logo-tag { font-family: var(--ff-body); font-size: 0.62rem; font-weight: 500; color: var(--gray); letter-spacing: 0.12em; text-transform: uppercase; margin-left: 0.2rem; margin-top: 6px; }
+  .nav-links { display: flex; gap: 2.8rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--gray); font-size: 0.85rem; font-weight: 500; letter-spacing: 0.04em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-cta {
+    background: var(--teal); color: #fff;
+    border: none; border-radius: 50px;
+    padding: 0.65rem 1.6rem;
+    font-family: var(--ff-body); font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.03em;
+    transition: background 0.2s, transform 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .nav-cta::after {
+    content: ''; position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
+    border-radius: 50%; background: rgba(255,255,255,0.35);
+    transform: translate(-50%,-50%) scale(0);
+    transition: transform 0.5s ease;
+  }
+  .nav-cta:hover { background: var(--teal-light); transform: translateY(-1px); }
+  .nav-cta:active::after { animation: ripple 0.5s ease; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 4rem 5rem;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(20,153,138,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 10% 90%, rgba(196,144,42,0.05) 0%, transparent 60%),
+      var(--cream);
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-line {
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 45%; border-left: 1px solid rgba(11,107,94,0.07);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    gap: 5rem; align-items: center; width: 100%;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--teal-pale); color: var(--teal-dark);
+    border: 1px solid rgba(11,107,94,0.18); border-radius: 50px;
+    padding: 0.38rem 1rem; font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.6rem;
+  }
+  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; animation: pulse 1.5s infinite; }
+  .hero h1 {
+    font-family: var(--ff-display);
+    font-size: 4.2rem; font-weight: 700; line-height: 1.08;
+    color: var(--teal-dark); margin-bottom: 1.4rem; letter-spacing: -0.5px;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero h1 .line-break { display: block; }
+  .hero-sub { font-size: 1.05rem; color: var(--gray); line-height: 1.75; margin-bottom: 2.5rem; max-width: 500px; font-weight: 400; }
+  .hero-ctas { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--teal); color: #fff;
+    border: none; border-radius: 50px;
+    padding: 1rem 2.2rem; font-family: var(--ff-body);
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 8px 32px rgba(11,107,94,0.35);
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .btn-primary:hover { background: var(--teal-light); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(11,107,94,0.4); }
+  .btn-outline {
+    background: transparent; color: var(--teal);
+    border: 1.5px solid var(--teal); border-radius: 50px;
+    padding: 1rem 2.2rem; font-family: var(--ff-body);
+    font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--teal-pale); }
+  .hero-trust { display: flex; align-items: center; gap: 0.8rem; margin-top: 1.8rem; }
+  .trust-avatars { display: flex; }
+  .trust-av {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2.5px solid var(--cream); margin-left: -10px; font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--teal-pale);
+  }
+  .trust-av:first-child { margin-left: 0; }
+  .trust-text { font-size: 0.8rem; color: var(--gray); line-height: 1.4; }
+  .trust-text strong { color: var(--teal-dark); font-weight: 600; }
+
+  /* ── BRACELET HERO VISUAL ── */
+  .hero-visual { display: flex; justify-content: center; align-items: center; }
+  .bracelet-scene {
+    position: relative; width: 360px; height: 420px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bracelet-glow {
+    position: absolute; width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(20,153,138,0.10) 0%, transparent 70%);
+    animation: float 4s ease-in-out infinite;
+  }
+  .bracelet-card {
+    position: relative; background: #fff;
+    border-radius: 2.5rem; padding: 2.2rem 2rem;
+    box-shadow: 0 40px 90px rgba(7,76,66,0.14), 0 0 0 1px rgba(11,107,94,0.07);
+    text-align: center; width: 310px;
+    animation: float 5s ease-in-out infinite;
+  }
+  .connected-badge {
+    position: absolute; top: -12px; right: 18px;
+    background: #22C55E; color: #fff; border: 2.5px solid #fff;
+    border-radius: 50px; padding: 0.28rem 0.85rem;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em;
+  }
+
+  /* SVG BRACELET */
+  .bracelet-svg-wrap {
+    width: 160px; height: 160px; margin: 0 auto 1.4rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .bracelet-price-box { margin-bottom: 1rem; }
+  .bracelet-price {
+    font-family: var(--ff-display); font-size: 2.2rem; font-weight: 700;
+    color: var(--teal-dark); line-height: 1;
+  }
+  .bracelet-price-label { font-size: 0.78rem; color: var(--gray); margin-top: 0.2rem; }
+
+  .vital-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+  .vital-pill {
+    background: var(--teal-pale); border-radius: 14px; padding: 0.65rem 0.3rem;
+    position: relative; overflow: hidden;
+  }
+  .vital-pill::before {
+    content: ''; position: absolute; top: -30px; left: -30px;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: rgba(20,153,138,0.08);
+  }
+  .vital-val { font-size: 1.05rem; font-weight: 700; color: var(--teal-dark); }
+  .vital-lbl { font-size: 0.6rem; color: var(--gray); font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; margin-top: 2px; }
+  .vital-ok  { font-size: 0.58rem; color: #22C55E; font-weight: 600; }
+
+  /* ── COMFORT SECTION ── */
+  .comfort {
+    background: var(--warm-white); padding: 6rem 4rem;
+  }
+  .comfort-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .comfort-visual { position: relative; }
+  .comfort-img-wrap {
+    background: linear-gradient(145deg, var(--teal-pale) 0%, var(--gold-pale) 100%);
+    border-radius: 2rem; padding: 3rem 2rem;
+    display: flex; flex-direction: column; align-items: center; gap: 2rem;
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .comfort-img-wrap::after {
+    content: ''; position: absolute; bottom: -40px; right: -40px;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: rgba(196,144,42,0.07);
+  }
+  .bracelet-3d {
+    width: 200px; height: 200px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wrist-band {
+    width: 170px; height: 100px; border-radius: 50%;
+    border: 18px solid var(--teal-dark);
+    position: relative;
+    box-shadow: 0 8px 32px rgba(7,76,66,0.22), inset 0 2px 8px rgba(255,255,255,0.15);
+  }
+  .wrist-band::before {
+    content: ''; position: absolute;
+    top: -9px; left: 50%; transform: translateX(-50%);
+    width: 60px; height: 34px; border-radius: 10px;
+    background: var(--teal-light);
+    box-shadow: 0 2px 12px rgba(20,153,138,0.3);
+  }
+  .wrist-screen {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-60%);
+    width: 52px; height: 30px; border-radius: 8px;
+    background: var(--teal-deeper); border: 2px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; color: #22C55E; font-weight: 700;
+    animation: heartbeat 2s infinite;
+  }
+  .comfort-tags { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+  .comfort-tag {
+    background: #fff; color: var(--teal-dark);
+    border: 1px solid var(--border); border-radius: 50px;
+    padding: 0.45rem 1rem; font-size: 0.8rem; font-weight: 500;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .comfort-tag-icon { font-size: 1rem; }
+
+  .comfort-text .section-label { margin-bottom: 0.7rem; }
+  .comfort-text .section-title { margin-bottom: 1.2rem; }
+  .comfort-text p { color: var(--gray); line-height: 1.75; margin-bottom: 1rem; font-size: 1rem; }
+  .comfort-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.8rem; }
+  .spec-item {
+    background: var(--gray-light); border-radius: 1rem; padding: 1rem 1.1rem;
+    border-left: 3px solid var(--teal);
+  }
+  .spec-item strong { display: block; font-size: 0.88rem; color: var(--teal-dark); font-weight: 600; margin-bottom: 0.2rem; }
+  .spec-item span { font-size: 0.78rem; color: var(--gray); }
+
+  /* ── GENERICS ── */
+  section { padding: 5.5rem 4rem; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+    color: var(--teal); text-transform: uppercase; margin-bottom: 0.7rem;
+  }
+  .section-title {
+    font-family: var(--ff-display); font-size: 2.8rem; font-weight: 700;
+    color: var(--teal-dark); line-height: 1.12; margin-bottom: 1rem;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .section-sub { font-size: 1rem; color: var(--gray); max-width: 560px; line-height: 1.75; }
+
+  /* ── HOW ── */
+  .how { background: var(--teal-deeper); }
+  .how .section-label { color: var(--gold-light); }
+  .how .section-title { color: #fff; }
+  .how .section-sub { color: rgba(255,255,255,0.6); }
+  .steps {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; margin-top: 3.5rem;
+    position: relative;
+  }
+  .steps::before {
+    content: ''; position: absolute; top: 2rem; left: 3rem; right: 3rem; height: 1px;
+    background: rgba(255,255,255,0.08); z-index: 0;
+  }
+  .step { text-align: center; position: relative; z-index: 1; }
+  .step-num {
+    width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 1.2rem;
+    background: rgba(196,144,42,0.12); border: 1.5px solid rgba(196,144,42,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--ff-display); font-size: 1.5rem; font-weight: 700; color: var(--gold-light);
+    position: relative;
+  }
+  .step-num::after {
+    content: ''; position: absolute; inset: -5px;
+    border-radius: 50%; border: 1px solid rgba(196,144,42,0.15);
+  }
+  .step h3 { font-size: 0.95rem; font-weight: 600; color: #fff; margin-bottom: 0.5rem; }
+  .step p { font-size: 0.83rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
+
+  /* ── FEATURES ── */
+  .features { background: var(--gray-light); }
+  .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.4rem; margin-top: 3.5rem; }
+  .feat-card {
+    background: #fff; border-radius: 1.4rem; padding: 1.8rem;
+    border: 1px solid var(--border); transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .feat-card::before {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 80px; height: 80px; border-radius: 0 1.4rem 0 80px;
+    background: var(--teal-pale); opacity: 0; transition: opacity 0.3s;
+  }
+  .feat-card:hover::before { opacity: 1; }
+  .feat-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(11,107,94,0.10); border-color: var(--teal-light); }
+  .feat-icon {
+    width: 50px; height: 50px; border-radius: 14px;
+    background: var(--teal-pale); display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 1.1rem;
+  }
+  .feat-card h3 { font-size: 1rem; font-weight: 600; color: var(--teal-dark); margin-bottom: 0.45rem; }
+  .feat-card p { font-size: 0.84rem; color: var(--gray); line-height: 1.65; }
+
+  /* ── STATS DEMO ── */
+  .stats-demo { background: var(--cream); }
+  .demo-wrap { max-width: 720px; margin: 3rem auto 0; }
+  .demo-phone {
+    background: var(--teal-deeper); border-radius: 2rem; padding: 2.5rem;
+    box-shadow: 0 40px 100px rgba(7,46,39,0.3), 0 0 0 1px rgba(20,153,138,0.15);
+  }
+  .demo-topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .demo-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--gold-pale); border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+  }
+  .demo-info { flex: 1; }
+  .demo-name { font-family: var(--ff-display); font-size: 1.2rem; font-weight: 700; color: #fff; }
+  .demo-loc  { font-size: 0.78rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 0.4rem;
+    background: rgba(34,197,94,0.12); color: #22C55E;
+    border: 1px solid rgba(34,197,94,0.25); border-radius: 50px;
+    padding: 0.3rem 0.85rem; font-size: 0.7rem; font-weight: 700;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #22C55E; animation: pulse 1.2s infinite; }
+  .metrics-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.9rem; margin-bottom: 1.4rem; }
+  .metric {
+    background: rgba(255,255,255,0.06); border-radius: 1rem; padding: 1rem 0.7rem;
+    text-align: center; border: 1px solid rgba(255,255,255,0.08); transition: background 0.2s;
+  }
+  .metric:hover { background: rgba(255,255,255,0.10); }
+  .metric-icon { font-size: 1.2rem; margin-bottom: 0.4rem; }
+  .metric-val { font-size: 1.4rem; font-weight: 700; color: #fff; line-height: 1; }
+  .metric-lbl { font-size: 0.63rem; color: rgba(255,255,255,0.45); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 3px; }
+  .metric-status { font-size: 0.63rem; color: #22C55E; font-weight: 600; margin-top: 4px; }
+  .demo-alert {
+    background: rgba(196,144,42,0.12); border: 1px solid rgba(196,144,42,0.25);
+    border-radius: 1rem; padding: 0.85rem 1.1rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    font-size: 0.84rem; color: var(--gold-light);
+  }
+  .demo-alert-icon { font-size: 1.1rem; }
+
+  /* ── PRICING ── */
+  .pricing { background: var(--warm-white); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.4rem; margin-top: 3.5rem; }
+  .plan {
+    border-radius: 1.8rem; padding: 2.4rem 2rem;
+    border: 1.5px solid var(--border); background: #fff;
+    transition: all 0.3s; position: relative;
+  }
+  .plan:hover { box-shadow: var(--shadow-soft); transform: translateY(-3px); }
+  .plan.featured {
+    border-color: var(--teal); background: var(--teal-deeper); color: #fff;
+    transform: scale(1.04);
+    box-shadow: 0 24px 70px rgba(7,46,39,0.28);
+  }
+  .plan.featured:hover { transform: scale(1.04) translateY(-3px); }
+  .plan-badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: #fff; border-radius: 50px;
+    padding: 0.3rem 1.2rem; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.08em; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(196,144,42,0.4);
+  }
+  .plan-name { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); margin-bottom: 0.5rem; }
+  .plan.featured .plan-name { color: var(--gold-light); }
+  .plan-price { font-family: var(--ff-display); font-size: 3rem; font-weight: 700; color: var(--teal-dark); line-height: 1; margin: 0.3rem 0; }
+  .plan.featured .plan-price { color: #fff; }
+  .plan-price sub { font-size: 1rem; font-family: var(--ff-body); font-weight: 400; color: var(--gray); vertical-align: baseline; }
+  .plan.featured .plan-price sub { color: rgba(255,255,255,0.55); }
+  .plan-desc { font-size: 0.84rem; color: var(--gray); margin: 0.7rem 0 1.4rem; line-height: 1.55; }
+  .plan.featured .plan-desc { color: rgba(255,255,255,0.6); }
+  hr.plan-div { border: none; border-top: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .plan.featured hr.plan-div { border-color: rgba(255,255,255,0.1); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 2rem; }
+  .plan-features li { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.86rem; color: var(--dark); }
+  .plan.featured .plan-features li { color: rgba(255,255,255,0.82); }
+  .plan-features li::before { content: '✓'; font-weight: 700; color: var(--teal); margin-top: 1px; flex-shrink: 0; }
+  .plan.featured .plan-features li::before { color: var(--gold-light); }
+  .plan-btn {
+    width: 100%; padding: 0.9rem; border-radius: 50px;
+    font-family: var(--ff-body); font-size: 0.93rem; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--teal);
+    background: transparent; color: var(--teal); transition: all 0.2s;
+  }
+  .plan-btn:hover { background: var(--teal); color: #fff; }
+  .plan.featured .plan-btn { background: var(--gold); border-color: var(--gold); color: #fff; box-shadow: 0 6px 24px rgba(196,144,42,0.4); }
+  .plan.featured .plan-btn:hover { background: #D9A030; }
+
+  /* ── PARENTS OFFER ── */
+  .parents-offer {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-deeper) 100%);
+    border-radius: 2rem; padding: 3rem; margin-top: 2.5rem;
+    display: grid; grid-template-columns: 1fr auto; gap: 2.5rem; align-items: center;
+    border: 1px solid rgba(20,153,138,0.3);
+    position: relative; overflow: hidden;
+  }
+  .parents-offer::before {
+    content: ''; position: absolute; top: -60px; right: 200px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: rgba(196,144,42,0.06);
+  }
+  .offer-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; color: var(--gold-light); text-transform: uppercase; margin-bottom: 0.7rem; }
+  .offer-title { font-family: var(--ff-display); font-size: 2.1rem; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 0.8rem; }
+  .offer-title em { font-style: italic; color: var(--gold-light); }
+  .offer-desc { color: rgba(255,255,255,0.68); line-height: 1.7; font-size: 0.9rem; max-width: 480px; }
+  .offer-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.3rem; }
+  .offer-tag {
+    background: rgba(196,144,42,0.12); color: var(--gold-light);
+    border: 1px solid rgba(196,144,42,0.25); border-radius: 50px;
+    padding: 0.3rem 0.9rem; font-size: 0.76rem; font-weight: 600;
+  }
+  .offer-box {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(196,144,42,0.3);
+    border-radius: 1.5rem; padding: 2rem 2.4rem; text-align: center; flex-shrink: 0;
+  }
+  .offer-old { font-size: 1rem; color: rgba(255,255,255,0.35); text-decoration: line-through; margin-bottom: 0.3rem; }
+  .offer-new { font-family: var(--ff-display); font-size: 3rem; font-weight: 700; color: var(--gold-light); line-height: 1; }
+  .offer-new sub { font-size: 1rem; font-family: var(--ff-body); color: rgba(255,255,255,0.5); font-weight: 400; }
+  .offer-note { font-size: 0.75rem; color: rgba(255,255,255,0.45); margin-top: 0.4rem; }
+  .btn-gold {
+    background: var(--gold); color: #fff; border: none;
+    border-radius: 50px; padding: 0.85rem 1.8rem;
+    font-family: var(--ff-body); font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; margin-top: 1.3rem; width: 100%;
+    box-shadow: 0 6px 24px rgba(196,144,42,0.5); transition: all 0.2s;
+  }
+  .btn-gold:hover { background: #D9A030; transform: translateY(-1px); }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials { background: var(--gold-pale); }
+  .quote-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.4rem; margin-top: 3rem; }
+  .quote-card {
+    background: #fff; border-radius: 1.4rem; padding: 1.8rem;
+    border: 1px solid rgba(196,144,42,0.15);
+    border-left: 4px solid var(--teal); transition: box-shadow 0.2s;
+  }
+  .quote-card:hover { box-shadow: var(--shadow-card); }
+  .quote-body { font-size: 1rem; color: var(--dark); line-height: 1.75; font-style: italic; margin-bottom: 1.3rem; }
+  .quote-author { display: flex; align-items: center; gap: 0.8rem; }
+  .quote-avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--teal-pale); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .quote-name { font-weight: 600; font-size: 0.88rem; color: var(--teal-dark); }
+  .quote-city { font-size: 0.76rem; color: var(--gray); margin-top: 2px; }
+  .stars { color: var(--gold); font-size: 0.85rem; letter-spacing: 1px; margin-bottom: 0.8rem; }
+
+  /* ── CTA FINAL ── */
+  .cta-section {
+    background: var(--teal-deeper); text-align: center; padding: 7rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(20,153,138,0.08) 0%, transparent 70%);
+  }
+  .cta-section .section-label { color: var(--gold-light); position: relative; }
+  .cta-section .section-title { color: #fff; position: relative; }
+  .cta-section p { color: rgba(255,255,255,0.65); font-size: 1rem; max-width: 500px; margin: 1rem auto 2.5rem; line-height: 1.75; position: relative; }
+  .cta-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; position: relative; }
+  .btn-ghost {
+    background: transparent; color: rgba(255,255,255,0.7);
+    border: 1.5px solid rgba(255,255,255,0.25); border-radius: 50px;
+    padding: 1rem 2.2rem; font-family: var(--ff-body); font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: #fff; color: #fff; }
+  .btn-large {
+    padding: 1rem 2.6rem; font-size: 1rem;
+    box-shadow: 0 10px 36px rgba(196,144,42,0.45);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #020F0E; padding: 2rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo { font-family: var(--ff-display); font-size: 1.4rem; font-weight: 700; color: rgba(255,255,255,0.75); }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.3); }
+  .footer-links { display: flex; gap: 1.8rem; }
+  .footer-links a { font-size: 0.8rem; color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: rgba(255,255,255,0.65); }
+
+  /* ── SHIMMER BUTTON EFFECT ── */
+  .btn-primary { overflow: hidden; }
+  .btn-primary::before {
+    content: ''; position: absolute; top: 0; left: -100%; height: 100%; width: 60%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    animation: shimmer 2.5s infinite;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 960px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero, section { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .hero-inner, .comfort-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hero { padding-top: 7rem; }
+    .hero h1 { font-size: 2.7rem; }
+    .bracelet-scene { width: 280px; height: 320px; }
+    .bracelet-card { width: 260px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .steps::before { display: none; }
+    .features-grid, .pricing-grid { grid-template-columns: 1fr; }
+    .plan.featured { transform: none; }
+    .parents-offer { grid-template-columns: 1fr; text-align: center; }
+    .offer-desc, .offer-tags { max-width: 100%; justify-content: center; }
+    .quote-grid { grid-template-columns: 1fr; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .cta-section { padding: 4rem 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 1.5rem; }
+    .hero-visual { order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="logo">SIHHA<span class="logo-plus">+</span><span class="logo-tag">Santé Connectée</span></div>
+  <ul class="nav-links">
+    <li><a href="#comfort">Le Bracelet</a></li>
+    <li><a href="#features">Fonctionnalités</a></li>
+    <li><a href="#pricing">Abonnements</a></li>
+    <li><a href="#parents">Offre Parents</a></li>
+  </ul>
+  <button class="nav-cta">Commander — 550 DH</button>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg-line"></div>
+  <div class="hero-inner">
+    <div class="fade-up">
+      <div class="hero-badge"><div class="pulse-dot"></div>Connecté en temps réel · Livraison 48h</div>
+      <h1>
+        La santé de votre père,
+        <span class="line-break">au creux de votre <em>main.</em></span>
+      </h1>
+      <p class="hero-sub">SIHHA+ est le bracelet santé intelligent conçu pour les personnes âgées. Léger, confortable, discret — et relié à vous en permanence.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary">Commander le bracelet — 550 DH</button>
+        <button class="btn-outline">Voir les abonnements</button>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-avatars">
+          <div class="trust-av">👴</div>
+          <div class="trust-av">👵</div>
+          <div class="trust-av">👨</div>
+          <div class="trust-av">👩</div>
+        </div>
+        <div class="trust-text"><strong>+2 400 familles</strong> font confiance à SIHHA+<br>au Maroc et dans la diaspora</div>
+      </div>
+    </div>
+    <div class="hero-visual fade-up delay-2">
+      <div class="bracelet-scene">
+        <div class="bracelet-glow"></div>
+        <div class="bracelet-card">
+          <div class="connected-badge">● CONNECTÉ</div>
+          <div class="bracelet-svg-wrap">
+            <!-- SVG BRACELET ILLUSTRATION -->
+            <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="wg" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#14998A"/>
+                  <stop offset="100%" stop-color="#074C42"/>
+                </radialGradient>
+                <radialGradient id="sg" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1ABC9C"/>
+                  <stop offset="100%" stop-color="#0B6B5E"/>
+                </radialGradient>
+              </defs>
+              <!-- Band shadow -->
+              <ellipse cx="80" cy="96" rx="54" ry="30" fill="rgba(7,76,66,0.12)"/>
+              <!-- Main wrist band -->
+              <ellipse cx="80" cy="90" rx="54" ry="30" fill="url(#wg)" stroke="#0D8070" stroke-width="1.5"/>
+              <!-- Band highlight top -->
+              <ellipse cx="80" cy="63" rx="54" ry="30" fill="url(#sg)" stroke="#14998A" stroke-width="1"/>
+              <!-- Band texture lines -->
+              <ellipse cx="80" cy="63" rx="45" ry="22" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <ellipse cx="80" cy="63" rx="35" ry="15" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+              <!-- Clasp -->
+              <rect x="102" y="56" width="28" height="14" rx="5" fill="#C4902A" stroke="#E0AA30" stroke-width="1"/>
+              <rect x="107" y="60" width="8" height="6" rx="2" fill="rgba(255,255,255,0.2)"/>
+              <rect x="118" y="60" width="6" height="6" rx="2" fill="rgba(255,255,255,0.15)"/>
+              <!-- Screen / Watch face -->
+              <rect x="56" y="44" width="48" height="38" rx="10" fill="#032E27" stroke="rgba(20,153,138,0.4)" stroke-width="1.5"/>
+              <rect x="59" y="47" width="42" height="32" rx="8" fill="#041E1A"/>
+              <!-- Heart rate line on screen -->
+              <polyline points="61,63 65,63 68,55 71,71 74,58 77,68 80,63 84,63 87,59 90,67 93,63 97,63 100,63" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- BPM text on screen -->
+              <text x="80" y="73" text-anchor="middle" font-family="monospace" font-size="6" fill="rgba(34,197,94,0.7)" font-weight="bold">72 BPM</text>
+              <!-- Sensor dots on bottom -->
+              <circle cx="68" cy="108" r="3.5" fill="rgba(20,153,138,0.5)" stroke="#14998A" stroke-width="1"/>
+              <circle cx="80" cy="110" r="3.5" fill="rgba(20,153,138,0.5)" stroke="#14998A" stroke-width="1"/>
+              <circle cx="92" cy="108" r="3.5" fill="rgba(20,153,138,0.5)" stroke="#14998A" stroke-width="1"/>
+              <!-- Charging port bottom -->
+              <rect x="74" y="114" width="12" height="4" rx="2" fill="rgba(196,144,42,0.4)" stroke="#C4902A" stroke-width="0.5"/>
+            </svg>
+          </div>
+          <div class="bracelet-price-box">
+            <div class="bracelet-price">550 DH</div>
+            <div class="bracelet-price-label">Bracelet SIHHA+ · Taille universelle</div>
+          </div>
+          <div class="vital-grid">
+            <div class="vital-pill"><div class="vital-val">72</div><div class="vital-lbl">bpm</div><div class="vital-ok">✓ ok</div></div>
+            <div class="vital-pill"><div class="vital-val">98%</div><div class="vital-lbl">SpO₂</div><div class="vital-ok">✓ ok</div></div>
+            <div class="vital-pill"><div class="vital-val">12/8</div><div class="vital-lbl">Tension</div><div class="vital-ok">✓ ok</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COMFORT SECTION ═══ -->
+<section class="comfort" id="comfort">
+  <div class="comfort-inner">
+    <div class="comfort-visual fade-up">
+      <div class="comfort-img-wrap">
+        <!-- Big SVG bracelet detail view -->
+        <svg width="240" height="160" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#14998A"/>
+              <stop offset="100%" stop-color="#074C42"/>
+            </linearGradient>
+          </defs>
+          <!-- Wrist silhouette -->
+          <ellipse cx="120" cy="130" rx="75" ry="22" fill="#F0EDE8"/>
+          <ellipse cx="120" cy="120" rx="70" ry="25" fill="#E8E4DF"/>
+          <!-- Band portion 1 -->
+          <path d="M50 85 Q50 125 120 130 Q190 125 190 85 L190 75 Q190 70 185 70 L55 70 Q50 70 50 75 Z" fill="url(#cg)"/>
+          <!-- Band texture -->
+          <line x1="70" y1="70" x2="70" y2="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="90" y1="70" x2="90" y2="128" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="110" y1="70" x2="110" y2="131" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="130" y1="70" x2="130" y2="131" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="150" y1="70" x2="150" y2="128" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="170" y1="70" x2="170" y2="120" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <!-- Watch case -->
+          <rect x="82" y="30" width="76" height="60" rx="16" fill="#032E27" stroke="rgba(20,153,138,0.5)" stroke-width="2"/>
+          <rect x="86" y="34" width="68" height="52" rx="13" fill="#041E1A"/>
+          <!-- Screen content -->
+          <text x="120" y="55" text-anchor="middle" font-family="sans-serif" font-size="8" fill="rgba(34,197,94,0.9)" font-weight="bold">♥ 72 BPM</text>
+          <polyline points="88,68 95,68 99,58 103,78 107,62 111,72 115,65 120,65 125,61 130,70 135,65 142,65 148,68 152,68" fill="none" stroke="#22C55E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="120" y="82" text-anchor="middle" font-family="sans-serif" font-size="7" fill="rgba(255,255,255,0.35)">SpO₂ 98% · 12/8</text>
+          <!-- Crown button -->
+          <rect x="188" y="50" width="5" height="16" rx="2.5" fill="#C4902A"/>
+          <!-- Sensor bumps -->
+          <circle cx="105" cy="95" r="4" fill="rgba(20,153,138,0.3)" stroke="#14998A" stroke-width="1"/>
+          <circle cx="120" cy="97" r="4" fill="rgba(20,153,138,0.3)" stroke="#14998A" stroke-width="1"/>
+          <circle cx="135" cy="95" r="4" fill="rgba(20,153,138,0.3)" stroke="#14998A" stroke-width="1"/>
+        </svg>
+        <div class="comfort-tags">
+          <span class="comfort-tag"><span class="comfort-tag-icon">🤲</span>Poids : 38g seulement</span>
+          <span class="comfort-tag"><span class="comfort-tag-icon">💧</span>Résistant à l'eau IP67</span>
+          <span class="comfort-tag"><span class="comfort-tag-icon">🌙</span>Bracelet silicone doux</span>
+          <span class="comfort-tag"><span class="comfort-tag-icon">🔋</span>7 jours d'autonomie</span>
+          <span class="comfort-tag"><span class="comfort-tag-icon">📏</span>Taille universelle ajustable</span>
+          <span class="comfort-tag"><span class="comfort-tag-icon">✨</span>Écran lisible au soleil</span>
+        </div>
+      </div>
+    </div>
+    <div class="comfort-text fade-up delay-1">
+      <p class="section-label">Confort & Design</p>
+      <h2 class="section-title">Conçu <em>pour eux</em>,<br>pas pour la tech.</h2>
+      <p>SIHHA+ est pensé pour les personnes âgées : le bracelet est léger comme une plume, son silicone médical est hypoallergénique et ne gratte pas. L'écran affiche des chiffres larges, lisibles sans lunettes.</p>
+      <p>Votre père n'aura rien à faire — le bracelet collecte les données automatiquement, 24h/24, et vous les envoie directement.</p>
+      <div class="comfort-specs">
+        <div class="spec-item"><strong>Silicone médical</strong><span>Hypoallergénique, anti-transpiration, lavable</span></div>
+        <div class="spec-item"><strong>38 grammes</strong><span>Plus léger qu'une montre ordinaire</span></div>
+        <div class="spec-item"><strong>Autonomie 7 jours</strong><span>Une recharge par semaine suffit</span></div>
+        <div class="spec-item"><strong>IP67 étanche</strong><span>Lavage des mains, douche, pluie — aucun problème</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="how">
+  <div class="container">
+    <p class="section-label">Comment ça marche</p>
+    <h2 class="section-title" style="color:#fff;">Simple comme un appel à votre père</h2>
+    <p class="section-sub">En 4 étapes, restez connecté à sa santé — même à des milliers de kilomètres.</p>
+    <div class="steps">
+      <div class="step fade-up">
+        <div class="step-num">1</div>
+        <h3>Commandez en ligne</h3>
+        <p>Livré en 48h au Maroc, chez vous ou directement chez votre père.</p>
+      </div>
+      <div class="step fade-up delay-1">
+        <div class="step-num">2</div>
+        <h3>Il le porte au poignet</h3>
+        <p>Aucune manipulation technique. Il l'enfile comme une montre.</p>
+      </div>
+      <div class="step fade-up delay-2">
+        <div class="step-num">3</div>
+        <h3>Vous activez l'app</h3>
+        <p>Téléchargez l'application, associez le bracelet en 1 minute.</p>
+      </div>
+      <div class="step fade-up delay-3">
+        <div class="step-num">4</div>
+        <h3>Suivez sa santé</h3>
+        <p>Données en direct, alertes intelligentes, rapports hebdomadaires.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="features" id="features">
+  <div class="container">
+    <p class="section-label">Ce que mesure SIHHA+</p>
+    <h2 class="section-title">6 capteurs, <em>une paix d'esprit</em></h2>
+    <p class="section-sub">Des mesures médicales de précision, analysées en continu et transmises directement sur votre téléphone.</p>
+    <div class="features-grid">
+      <div class="feat-card fade-up">
+        <div class="feat-icon">❤️</div>
+        <h3>Rythme cardiaque</h3>
+        <p>Surveillance continue du pouls avec alertes immédiates si le rythme sort des seuils normaux.</p>
+      </div>
+      <div class="feat-card fade-up delay-1">
+        <div class="feat-icon">💧</div>
+        <h3>Saturation en oxygène</h3>
+        <p>Mesure précise du taux d'oxygène sanguin (SpO₂) en continu, même la nuit.</p>
+      </div>
+      <div class="feat-card fade-up delay-2">
+        <div class="feat-icon">📊</div>
+        <h3>Tension artérielle</h3>
+        <p>Suivi de la pression systolique et diastolique avec historique complet et graphiques.</p>
+      </div>
+      <div class="feat-card fade-up">
+        <div class="feat-icon">🚶</div>
+        <h3>Activité physique</h3>
+        <p>Pas quotidiens, calories brûlées, et analyse du niveau d'activité — pour motiver doucement.</p>
+      </div>
+      <div class="feat-card fade-up delay-1">
+        <div class="feat-icon">😴</div>
+        <h3>Qualité du sommeil</h3>
+        <p>Analyse des phases de sommeil et détection des apnées ou agitations nocturnes.</p>
+      </div>
+      <div class="feat-card fade-up delay-2">
+        <div class="feat-icon">🆘</div>
+        <h3>Détection de chute</h3>
+        <p>Alerte automatique envoyée à votre téléphone en cas de chute détectée, avec géolocalisation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS DEMO ═══ -->
+<section class="stats-demo" id="stats">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">Tableau de bord en direct</p>
+    <h2 class="section-title" style="margin:0 auto 0.5rem;">Tout, sur votre téléphone. <em>Maintenant.</em></h2>
+    <p class="section-sub" style="margin:0 auto 0;">Voilà à quoi ressemble l'application quand votre père porte son bracelet.</p>
+    <div class="demo-wrap">
+      <div class="demo-phone">
+        <div class="demo-topbar">
+          <div class="demo-avatar">👴</div>
+          <div class="demo-info">
+            <div class="demo-name">Mohamed — votre père</div>
+            <div class="demo-loc">📍 Casablanca, Maroc · Synchro il y a 2 min</div>
+          </div>
+          <div class="live-badge"><div class="live-dot"></div>EN DIRECT</div>
+        </div>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-icon">❤️</div>
+            <div class="metric-val">72</div>
+            <div class="metric-lbl">Pouls (bpm)</div>
+            <div class="metric-status">✓ Normal</div>
+          </div>
+          <div class="metric">
+            <div class="metric-icon">💧</div>
+            <div class="metric-val">98%</div>
+            <div class="metric-lbl">Oxygène</div>
+            <div class="metric-status">✓ Excellent</div>
+          </div>
+          <div class="metric">
+            <div class="metric-icon">📊</div>
+            <div class="metric-val">12/8</div>
+            <div class="metric-lbl">Tension</div>
+            <div class="metric-status">✓ Normal</div>
+          </div>
+          <div class="metric">
+            <div class="metric-icon">🚶</div>
+            <div class="metric-val">3 241</div>
+            <div class="metric-lbl">Pas / jour</div>
+            <div class="metric-status" style="color:#F0C96A;">~ Modéré</div>
+          </div>
+        </div>
+        <div class="demo-alert">
+          <div class="demo-alert-icon">⚡</div>
+          <div>Rappel médicament à <strong style="color:#fff;">18h00</strong> — Antihypertenseur. <span style="text-decoration:underline;cursor:pointer;">Notifier votre père</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <p class="section-label">Abonnements</p>
+    <h2 class="section-title">Choisissez votre formule</h2>
+    <p class="section-sub">Le bracelet est à 550 DH (achat unique). L'abonnement connecte le bracelet à l'application.</p>
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="plan-name">Mensuel</div>
+        <div class="plan-price">35<sub> DH/mois</sub></div>
+        <div class="plan-desc">Flexible, sans engagement. Idéal pour démarrer.</div>
+        <hr class="plan-div">
+        <ul class="plan-features">
+          <li>Données en temps réel</li>
+          <li>Alertes d'urgence</li>
+          <li>Historique 30 jours</li>
+          <li>Rappels médicaments</li>
+          <li>Support standard</li>
+        </ul>
+        <button class="plan-btn">Commencer</button>
+      </div>
+      <div class="plan featured">
+        <div class="plan-badge">⭐ MEILLEURE OFFRE</div>
+        <div class="plan-name">Annuel</div>
+        <div class="plan-price">25<sub> DH/mois</sub></div>
+        <div class="plan-desc">Économisez 120 DH. Le suivi continu, sans interruption.</div>
+        <hr class="plan-div">
+        <ul class="plan-features">
+          <li>Tout du plan mensuel</li>
+          <li>Historique illimité</li>
+          <li>Rapport santé PDF mensuel</li>
+          <li>Support prioritaire 7j/7</li>
+          <li>Alertes de chute avancées</li>
+          <li>Géolocalisation incluse</li>
+        </ul>
+        <button class="plan-btn">Souscrire — 300 DH/an</button>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Duo Mensuel</div>
+        <div class="plan-price">60<sub> DH/mois</sub></div>
+        <div class="plan-desc">Pour vos deux parents. Deux bracelets, une seule application.</div>
+        <hr class="plan-div">
+        <ul class="plan-features">
+          <li>2 bracelets connectés</li>
+          <li>Données en temps réel (x2)</li>
+          <li>Alertes pour les deux</li>
+          <li>Historique 30 jours</li>
+          <li>Support standard</li>
+        </ul>
+        <button class="plan-btn">Choisir Duo</button>
+      </div>
+    </div>
+
+    <!-- PARENTS OFFER -->
+    <div class="parents-offer" id="parents">
+      <div>
+        <p class="offer-label">Offre Spéciale Famille</p>
+        <div class="offer-title">Papa <em>&</em> Maman loin de vous ?<br>Un seul pack pour les deux.</div>
+        <p class="offer-desc">Vos deux parents vivent au Maroc pendant que vous êtes à l'étranger ? Le pack Duo Annuel inclut deux bracelets SIHHA+ et un abonnement pour les deux — à tarif préférentiel.</p>
+        <div class="offer-tags">
+          <span class="offer-tag">2 bracelets SIHHA+ inclus</span>
+          <span class="offer-tag">1 seule application</span>
+          <span class="offer-tag">Alertes simultanées</span>
+          <span class="offer-tag">Livraison gratuite au Maroc</span>
+          <span class="offer-tag">Économisez 241 DH</span>
+        </div>
+      </div>
+      <div class="offer-box">
+        <div class="offer-old">1 100 DH bracelets + 840 DH/an</div>
+        <div class="offer-new">1 699<sub> DH/an</sub></div>
+        <div class="offer-note">2 bracelets + abonnement annuel Duo complet</div>
+        <button class="btn-gold">Profiter de l'offre famille</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="testimonials">
+  <div class="container">
+    <p class="section-label">Témoignages</p>
+    <h2 class="section-title">Ils dorment <em>enfin</em> sereinement</h2>
+    <div class="quote-grid">
+      <div class="quote-card fade-up">
+        <div class="stars">★★★★★</div>
+        <p class="quote-body">« Mon père vit à Fès et moi à Dubaï. Chaque matin, je consulte ses données depuis l'app. Sa tension, son pouls — tout est là. Je me sens enfin proche de lui malgré la distance. »</p>
+        <div class="quote-author"><div class="quote-avatar">👨</div><div><div class="quote-name">Yassine B.</div><div class="quote-city">Dubaï — famille à Fès</div></div></div>
+      </div>
+      <div class="quote-card fade-up delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="quote-body">« Mon père a 74 ans et il était réticent au départ. Maintenant il est fier de porter son bracelet ! L'alerte de chute a déjà été utile une fois. Un investissement qui n'a pas de prix. »</p>
+        <div class="quote-author"><div class="quote-avatar">👩</div><div><div class="quote-name">Nadia K.</div><div class="quote-city">Paris — famille à Casablanca</div></div></div>
+      </div>
+      <div class="quote-card fade-up">
+        <div class="stars">★★★★★</div>
+        <p class="quote-body">« J'ai pris le pack Duo pour mes deux parents. Ma mère l'appelle "sa montre intelligente" et elle est fière de la montrer à ses voisines. Le bracelet est vraiment élégant. »</p>
+        <div class="quote-author"><div class="quote-avatar">👨</div><div><div class="quote-name">Karim R.</div><div class="quote-city">Montréal — famille à Rabat</div></div></div>
+      </div>
+      <div class="quote-card fade-up delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="quote-body">« Simple à installer, beau à porter, précis dans les mesures. Le rapport PDF mensuel que je partage avec son médecin à Marrakech est un vrai plus. Je recommande à toute la diaspora. »</p>
+        <div class="quote-author"><div class="quote-avatar">👩</div><div><div class="quote-name">Salma M.</div><div class="quote-city">Amsterdam — famille à Marrakech</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA FINAL ═══ -->
+<section class="cta-section">
+  <div class="container">
+    <p class="section-label">Commencez aujourd'hui</p>
+    <h2 class="section-title">Offrez-lui la sécurité.<br>Offrez-vous la paix.</h2>
+    <p>Le bracelet SIHHA+ est livré en 48h partout au Maroc. Un geste simple, une attention infinie.</p>
+    <div class="cta-btns">
+      <button class="btn-gold btn-large">Commander le bracelet — 550 DH</button>
+      <button class="btn-ghost">Voir toutes les offres</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-logo">SIHHA<span>+</span></div>
+  <div class="footer-copy">© 2025 SIHHA+ · Santé Connectée · Tous droits réservés</div>
+  <div class="footer-links">
+    <a href="#">Confidentialité</a>
+    <a href="#">CGU</a>
+    <a href="#">FAQ</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+</body>
+</html>
